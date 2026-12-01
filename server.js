@@ -12,14 +12,16 @@ app.get('/api/weather', async (req, res) => {
 
     // Step A: turn the city name into latitude and longitude
     const geoUrl = 'https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(city);
-    const geoRes = await fetch(geoUrl);
+    //const geoRes = await fetch(geoUrl);
+    const geoRes = await fetch(geoUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const geo = await geoRes.json();
     if (!geo.results) return res.status(404).json({ error: 'City not found' });
     const place = geo.results[0];
 
     // Step B: ask for the current weather at that location
     const wUrl = 'https://api.open-meteo.com/v1/forecast?current_weather=true&latitude=' + place.latitude + '&longitude=' + place.longitude;
-    const wRes = await fetch(wUrl);
+    //const wRes = await fetch(wUrl);
+    const wRes = await fetch(wUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const w = await wRes.json();
 
     // Step C: send a simple answer back to the web page

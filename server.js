@@ -29,9 +29,11 @@ app.get('/api/weather', async (req, res) => {
       temperature: w.current_weather.temperature,
       windspeed: w.current_weather.windspeed
     });
-  } catch (err) {
-    res.status(500).json({ error: 'Something went wrong' });
-  }
+    } catch (err) {
+  console.error(err);
+  res.status(500).json({ error: 'Something went wrong' });
+}
+   
 });
 
 const PORT = process.env.PORT || 3000;

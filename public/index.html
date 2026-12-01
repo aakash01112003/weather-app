@@ -16,15 +16,24 @@
 
   <script>
     async function getWeather() {
-      const city = document.getElementById('city').value;
+      const city = document.getElementById('city').value.trim();
       const result = document.getElementById('result');
+      if (!city) {
+        result.textContent = 'City required';
+        return;
+      }
       result.textContent = 'Loading...';
-      const res = await fetch('/api/weather?city=' + encodeURIComponent(city));
-      const data = await res.json();
-      if (data.error) {
-        result.textContent = data.error;
-      } else {
-        result.textContent = data.city + ', ' + data.country + ': ' + data.temperature + ' °C, wind ' + data.windspeed + ' km/h';
+      try {
+        const res = await fetch('/api/weather?city=' + encodeURIComponent(city));
+        const data = await res.json();
+        if (!res.ok || data.error) {
+          result.textContent = data.error || 'Failed to fetch weather';
+          return;
+        }
+        const location = [data.city, data.country].filter(Boolean).join(', ');
+        result.textContent = location + ': ' + data.temperature + ' °C, wind ' + data.windspeed + ' km/h';
+      } catch (err) {
+        result.textContent = 'Unable to load weather data';
       }
     }
   </script>

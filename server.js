@@ -15,6 +15,7 @@ app.get('/api/weather', async (req, res) => {
     //const geoRes = await fetch(geoUrl);
     const geoRes = await fetch(geoUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const geo = await geoRes.json();
+    console.log('GEO_RESPONSE:', JSON.stringify(geo).slice(0, 500));
     if (!geo.results) return res.status(404).json({ error: 'City not found' });
     const place = geo.results[0];
 
@@ -23,6 +24,7 @@ app.get('/api/weather', async (req, res) => {
     //const wRes = await fetch(wUrl);
     const wRes = await fetch(wUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const w = await wRes.json();
+    console.log('WEATHER_RESPONSE:', JSON.stringify(w).slice(0, 500));
 
     // Step C: send a simple answer back to the web page
     res.json({

@@ -1,7 +1,5 @@
  const express = require('express');
-const cors = require('cors');
 const app = express();
-app.use(cors());
 const PORT = process.env.PORT || 3000;
 
 app.get('/api/weather', async (req, res) => {
@@ -9,7 +7,6 @@ app.get('/api/weather', async (req, res) => {
     const city = req.query.city;
     if (!city) return res.status(400).json({ error: 'City required' });
 
-    // 1. Get lat/lon - this part already works
     const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
     const geoRes = await fetch(geoUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const geo = await geoRes.json();
@@ -21,7 +18,6 @@ app.get('/api/weather', async (req, res) => {
     const lat = geo.results[0].latitude;
     const lon = geo.results[0].longitude;
 
-    // 2. Get weather from wttr.in - NOT Open-Meteo, so no rate-limit
     const wUrl = `https://wttr.in/${lat},${lon}?format=j1`;
     const wRes = await fetch(wUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const w = await wRes.json();

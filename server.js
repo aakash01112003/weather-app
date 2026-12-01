@@ -1,44 +1,44 @@
-const express = require('express');
+ const express = require('express');
+const cors = require('cors');
 const app = express();
+app.use(cors());
+const PORT = process.env.PORT || 3000;
 
-// Serve the web page from the public folder
-app.use(express.static('public'));
-
-// Our own API: /api/weather?city=London
 app.get('/api/weather', async (req, res) => {
   try {
     const city = req.query.city;
-    if (!city) return res.status(400).json({ error: 'City is required' });
+    if (!city) return res.status(400).json({ error: 'City required' });
 
-    // Step A: turn the city name into latitude and longitude
-    const geoUrl = 'https://geocoding-api.open-meteo.com/v1/search?count=1&name=' + encodeURIComponent(city);
-    //const geoRes = await fetch(geoUrl);
+    // 1. Get lat/lon - this part already works
+    const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
     const geoRes = await fetch(geoUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const geo = await geoRes.json();
-    console.log('GEO_RESPONSE:', JSON.stringify(geo).slice(0, 500));
-    if (!geo.results) return res.status(404).json({ error: 'City not found' });
-    const place = geo.results[0];
 
-    // Step B: ask for the current weather at that location
-    const wUrl = 'https://api.open-meteo.com/v1/forecast?current_weather=true&latitude=' + place.latitude + '&longitude=' + place.longitude;
-    //const wRes = await fetch(wUrl);
+    if (!geo.results || geo.results.length === 0) {
+      return res.status(404).json({ error: 'City not found' });
+    }
+
+    const lat = geo.results[0].latitude;
+    const lon = geo.results[0].longitude;
+
+    // 2. Get weather from wttr.in - NOT Open-Meteo, so no rate-limit
+    const wUrl = `https://wttr.in/${lat},${lon}?format=j1`;
     const wRes = await fetch(wUrl, { headers: { 'User-Agent': 'weather-app/1.0' } });
     const w = await wRes.json();
-    console.log('WEATHER_RESPONSE:', JSON.stringify(w).slice(0, 500));
 
-    // Step C: send a simple answer back to the web page
+    const curr = w.current_condition[0];
+
     res.json({
-      city: place.name,
-      country: place.country,
-      temperature: w.current_weather.temperature,
-      windspeed: w.current_weather.windspeed
+      city: geo.results[0].name,
+      country: geo.results[0].country,
+      temperature: Number(curr.temp_C),
+      windspeed: Number(curr.windspeedKmph),
+      time: curr.observation_time,
     });
-    } catch (err) {
-  console.error(err);
-  res.status(500).json({ error: 'Something went wrong' });
-}
-   
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log('Running on port ' + PORT));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
